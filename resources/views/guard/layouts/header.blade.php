@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Guard Dashboard</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-gray-50">
+    <?php
+    $logoImagePath = storage_path('Images' . DIRECTORY_SEPARATOR . 'login logo.png');
+    $profileImagePath = storage_path('Images' . DIRECTORY_SEPARATOR . 'defprofile.jpg');
+    
+    $logoImageData = null;
+    if (file_exists($logoImagePath)) {
+        $logoImageData = 'data:image/png;base64,' . base64_encode(file_get_contents($logoImagePath));
+    }
+    
+    $profileImageData = null;
+    if (file_exists($profileImagePath)) {
+        $profileImageData = 'data:image/jpg;base64,' . base64_encode(file_get_contents($profileImagePath));
+    }
+    ?>
+
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo Section -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <?php if ($logoImageData): ?>
+                            <img src="<?php echo $logoImageData; ?>" alt="Logo" class="h-10 w-auto" />
+                        <?php else: ?>
+                            <div class="text-xl font-bold text-gray-800">Logo</div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="<?php echo e(route('guard.dashboard')); ?>" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                        Dashboard
+                    </a>
+                    <a href="<?php echo e(route('guard.visitors.index')); ?>" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                        Visitor
+                    </a>
+                    <a href="<?php echo e(route('guard.facilities.index')); ?>" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                        Facility
+                    </a>
+                    <a href="<?php echo e(route('guard.scanqr')); ?>" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                        Scan QR
+                    </a>
+                </nav>
+
+                <!-- User Profile Section -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <!-- User Info -->
+                    <div class="hidden sm:block text-right">
+                        <p class="text-sm font-medium text-gray-900 pb-1">{{ $user->name ?? 'Guard User' }}</p>
+                        <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
+                            {{ ucfirst($user->role ?? 'guard') }}
+                        </span>
+                    </div>
+                    <!-- Profile Avatar -->
+                    <div class="relative" id="profile-dropdown">
+                        <button id="profile-button" class="flex items-center space-x-2 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 hover:ring-2 hover:ring-blue-300 transition-all duration-200">
+                            <?php if ($profileImageData): ?>
+                                <img src="<?php echo $profileImageData; ?>" alt="Profile" class="h-8 w-8 rounded-full object-cover border-2 border-gray-300 hover:border-blue-400 transition-colors duration-200" />
+                            <?php else: ?>
+                                <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center hover:bg-gray-400 transition-colors duration-200">
+                                    <svg class="h-5 w-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                            <?php endif; ?>
+                        </button>
+                        <!-- Profile Dropdown -->
+                        <div id="profile-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible transition-all duration-200 z-50">
+                            <div class="py-1">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition-colors duration-150">
+                                    <div class="flex items-center">
+                                        <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                        </svg>
+                                        Edit Profile
+                                    </div>
+                                </a>
+                                <hr class="my-1 border-gray-200">
+                                <form method="POST" action="<?php echo e(route('custom.logout')); ?>" class="block">
+                                    <?php echo csrf_field(); ?>
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 hover:text-red-700 transition-colors duration-150">
+                                        <div class="flex items-center">
+                                            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                            </svg>
+                                            Logout
+                                        </div>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile controls: profile + hamburger -->
+                <div class="md:hidden flex items-center gap-3">
+                    <!-- Mobile Profile Avatar -->
+                    <div class="relative" id="mobile-profile-dropdown">
+                        <button id="mobile-profile-button" class="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            <?php if ($profileImageData): ?>
+                                <img src="<?php echo $profileImageData; ?>" alt="Profile" class="h-8 w-8 rounded-full object-cover border-2 border-gray-300" />
+                            <?php else: ?>
+                                <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center">
+                                    <svg class="h-5 w-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                            <?php endif; ?>
+                        </button>
+                        <!-- Mobile Profile Dropdown -->
+                        <div id="mobile-profile-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible transition-all duration-200 z-50">
+                            <div class="py-1">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Edit Profile</a>
+                                <hr class="my-1 border-gray-200">
+                                <form method="POST" action="<?php echo e(route('custom.logout')); ?>" class="block">
+                                    <?php echo csrf_field(); ?>
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile menu button -->
+                    <button type="button" class="text-gray-700 hover:text-blue-600 focus:outline-none focus:text-blue-600" id="mobile-menu-button">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Menu -->
+            <div class="md:hidden hidden" id="mobile-menu">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-50 border-t">
+                    <a href="<?php echo e(route('guard.dashboard')); ?>" class="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
+                        Home
+                    </a>
+                    <a href="<?php echo e(route('guard.visitors.index')); ?>" class="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">Visitor</a>
+                    <a href="<?php echo e(route('guard.facilities.index')); ?>" class="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">Facility</a>
+                    <a href="<?php echo e(route('guard.scanqr')); ?>" class="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">Scan QR</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Profile dropdown toggle (desktop)
+        document.getElementById('profile-button').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const profileMenu = document.getElementById('profile-menu');
+            const isVisible = !profileMenu.classList.contains('invisible');
+            if (isVisible) {
+                profileMenu.classList.add('opacity-0', 'invisible');
+            } else {
+                profileMenu.classList.remove('opacity-0', 'invisible');
+            }
+        });
+
+        // Mobile profile dropdown toggle
+        document.getElementById('mobile-profile-button').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('mobile-profile-menu');
+            const isVisible = !menu.classList.contains('invisible');
+            if (isVisible) {
+                menu.classList.add('opacity-0', 'invisible');
+            } else {
+                menu.classList.remove('opacity-0', 'invisible');
+            }
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            const profileMenu = document.getElementById('profile-menu');
+            const mobileProfileDropdown = document.getElementById('mobile-profile-dropdown');
+            const mobileProfileMenu = document.getElementById('mobile-profile-menu');
+            
+            // Close mobile menu when clicking outside
+            if (!mobileMenu.contains(event.target) && !mobileMenuButton.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+            
+            // Close profile dropdowns when clicking outside
+            if (profileDropdown && !profileDropdown.contains(event.target)) {
+                profileMenu.classList.add('opacity-0', 'invisible');
+            }
+            if (mobileProfileDropdown && !mobileProfileDropdown.contains(event.target)) {
+                mobileProfileMenu.classList.add('opacity-0', 'invisible');
+            }
+        });
+
+        // Close profile dropdown when pressing Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const profileMenu = document.getElementById('profile-menu');
+                if (profileMenu) profileMenu.classList.add('opacity-0', 'invisible');
+                const mobileProfileMenu = document.getElementById('mobile-profile-menu');
+                if (mobileProfileMenu) mobileProfileMenu.classList.add('opacity-0', 'invisible');
+            }
+        });
+    </script>
+</body>
+</html>
