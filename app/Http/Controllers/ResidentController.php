@@ -364,10 +364,10 @@ class ResidentController extends Controller
         $issuedAt = Carbon::now();
         $qrContent = (string) $visitorCode;
 
-        // Generate QR code PNG named by visitor_code
-        $fileName = $visitorCode . '.png';
+        // Generate QR code SVG named by visitor_code (SVG works natively without imagick)
+        $fileName = $visitorCode . '.svg';
         $qrPath = 'qrcodes/' . $fileName;
-        $qrImage = QrCodeGenerator::format('png')->size(300)->generate($qrContent);
+        $qrImage = QrCodeGenerator::format('svg')->size(300)->generate($qrContent);
         Storage::disk('public')->put($qrPath, $qrImage);
 
         // Save QR details
